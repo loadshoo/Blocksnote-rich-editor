@@ -1,0 +1,161 @@
+:root {
+  --ne-bg: #fafafa;
+  --ne-panel: #ffffff;
+  --ne-border: #e2e8f0;
+  --ne-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 24px 48px -12px rgba(0, 0, 0, 0.06);
+  --ne-text: #0f172a;
+  --ne-muted: #64748b;
+  --ne-accent: #0f172a;
+  --ne-toolbar: rgba(255, 255, 255, 0.95);
+  --ne-font-serif: "Iowan Old Style", "Apple Garamond", "Baskerville", "Times New Roman", "Songti SC", serif;
+  --ne-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ne-radius-sm: 6px;
+  --ne-radius-md: 10px;
+  --ne-radius-lg: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--ne-font-sans);
+  background: var(--ne-bg);
+  color: var(--ne-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.note-editor-shell {
+  max-width: 1080px;
+  margin: 48px auto;
+  border: 1px solid var(--ne-border);
+  border-radius: var(--ne-radius-lg);
+  background: var(--ne-panel);
+  box-shadow: var(--ne-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.note.note.note.no.ant-typography {
+  margin: 0;
+  font-family:  font-family:  font-f
+  font-weight: 500;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  color: var(--ne-text);
+}
+
+.note-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin-bottom: 24px;
+  padding: 32px 40px 24px;
+  border-bottom: 1px solid var(--ne-border);
+  background: var(--ne-panel);
+}
+
+.toolbar-group {
+                                                                                             : 1px solid var(--ne-bord           olbar-group:last-child {
+  border-right: none;
+  border-riig  border-riig  border-riig  borant-typography {
+  color: var(--ne-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.toolbar-palette-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbar-inline-label.ant-typogra.toolbar-inline-label.ant-typ
+                              12p     color: var(--ne-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.toolbar-color-chip {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:  transition:  transitiezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  padding: 0;
+  box-shadow: ins  box-shadow: ins(0,0,0  b02);
+}
+
+.toolbar-color-chip:hover {
+  transform: scale(1.15);
+  box-s  box-s  box-s  box-ba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+.toolbar-color-chip.floating {
+  width: 18px;
+  height: 18px;
+}
+
+.toolbar-color-chip.is-outline {
+  background: linear-gradient(135deg, transparent 45%, rgba(0, 0, 0, 0.2) 46%, rgba(0, 0, 0, 0.2) 54%, transparent 55%), #ffffff;
+  borde  borde  bordear(--  borde  borde  note  borde  borde  bordear(1;  borde  borde  bordear posit  borde  borde  bordkgrou  borde  borde  borde}
+  bote-editor-sta  bote-editor-sta  bon: sticky;
+  top: 0;
+  top: 0;
+tor-sta  bote-editor-sta  bon: sticky;
+orde  e-between;
+  align-items: center;
+  padding: 16px 40px;
+  background: rgba(255, 255, 255  background: rgbabottom: 1px solid var(--ne-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.note-editor-stage .bn-container {
+  max-width: 760px;
+  margin: 0 auto;
+  font-family: var(--ne-font-serif);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ne-text);
+}
+
+.........................itor........................12.........................itor.............. fl.........................itor.... 16px;
+.........................itorr:.............r(............;
+  bor  bor  bor  bor  bor  bor  bor);
+  bor  bor  bor  bor  bor  bor  bor);
+......r(............;
+....................itor.............. fl.........................ifil....................itor.............. fl.........................ifil....................itor.............. fl.........................ifil.......d ....................itor.............. fl......last-child {
+  padding  padding  padding  padding  pad
+}
+
+.fl.fl.fl.fl.fl.r-la.fl.fl.fl.fl.fl.r-la
+                      d)                      d)                      d)                      d)       form: u                      d) olbar-                      d)            tems:                       d)         or-stage .bn-block-out             -radi                      d)           on               15s                 dito                      r:hover {
+  background: #f8fafc;
+}
+
+.note-editor-side-menu {
+  gap: 4px;
+}
+
+.note-editor-side-button {
+  border-radius: var(--ne-radius-sm);
+  back  back  back  back  back  back  back  back  back  back  bax-  back  back  back  back  back  backs   back  back  back  back  back  bac.no  back  back  bactton:  back  back  back  back  back  back  back  back  back  back  bax-  back  back  back  back  back  backs   back  back  back  back  back  bac.no  back  back  bactton:  back  back  back  back  back  back  back  back  back  back  bax-  back  back  back  back  back  backs   back  x rgba(15, 23, 42, 0.1) !important;
+}
+.ant-btn-primary:hover {
+  background-color: #334155 !important;
+  border-color: #334155 !important;
+}
+.ant-segmented {
+  border-radius: var(--ne-radius-sm) !important;
+  padding: 4px !important;
+  background-color: #f1f5f9 !important;
+}
+.ant-segmented-item {
+  border-radius: calc(var(--ne-radius-sm) - 2px) !important;
+}
+
