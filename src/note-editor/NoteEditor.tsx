@@ -104,6 +104,7 @@ const createTableCellColorRules = (
 export const NoteEditor = ({ className, ...props }: NoteEditorProps) => {
   const controller = useNoteEditorController(props);
   const instanceId = useId();
+  const shouldShowToolbar = props.showToolbar ?? true;
   const tableCellColorStyles = useMemo(
     () => createTableCellColorRules(instanceId, controller.editor.document),
     [controller.editor.document, controller.toolbarState, instanceId],
@@ -133,24 +134,26 @@ export const NoteEditor = ({ className, ...props }: NoteEditorProps) => {
       data-note-editor-instance={instanceId}
     >
       {tableCellColorStyles ? <style>{tableCellColorStyles}</style> : null}
-      <EditorToolbar
-        toolbarState={controller.toolbarState}
-        onUndo={controller.undo}
-        onRedo={controller.redo}
-        onApplyTextStyle={controller.applyTextStyle}
-        onSetBlockKind={controller.setBlockKind}
-        onSetTextAlignment={controller.setTextAlignment}
-        onSetTextColor={controller.setTextColor}
-        onSetBackgroundColor={controller.setBackgroundColor}
-        onCreateLink={() => controller.createLink()}
-        onNestBlock={controller.nestBlock}
-        onUnnestBlock={controller.unnestBlock}
-        onOpenMediaPicker={controller.openMediaPicker}
-        onInsertTable={() => controller.insertTable()}
-        onInsertDivider={() => controller.insertDivider()}
-        textColors={props.textColors}
-        backgroundColors={props.backgroundColors}
-      />
+      {shouldShowToolbar ? (
+        <EditorToolbar
+          toolbarState={controller.toolbarState}
+          onUndo={controller.undo}
+          onRedo={controller.redo}
+          onApplyTextStyle={controller.applyTextStyle}
+          onSetBlockKind={controller.setBlockKind}
+          onSetTextAlignment={controller.setTextAlignment}
+          onSetTextColor={controller.setTextColor}
+          onSetBackgroundColor={controller.setBackgroundColor}
+          onCreateLink={() => controller.createLink()}
+          onNestBlock={controller.nestBlock}
+          onUnnestBlock={controller.unnestBlock}
+          onOpenMediaPicker={controller.openMediaPicker}
+          onInsertTable={() => controller.insertTable()}
+          onInsertDivider={() => controller.insertDivider()}
+          textColors={props.textColors}
+          backgroundColors={props.backgroundColors}
+        />
+      ) : null}
 
       <div className="note-editor-stage">
         <BlockNoteView

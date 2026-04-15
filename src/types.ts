@@ -63,6 +63,10 @@ export interface NoteEditorProps {
   editable?: boolean;
   className?: string;
   /**
+   * 控制顶部主工具栏是否展示，默认显示。
+   */
+  showToolbar?: boolean;
+  /**
    * 自定义文字颜色面板（替换内置默认值）。
    * 元素格式：{ label: string; value: string }
    */

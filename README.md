@@ -25,6 +25,7 @@ import { NoteEditor } from "noteediter";
 export default function Page() {
   return (
     <NoteEditor
+      showToolbar={true}
       onChange={(value) => {
         console.log(value.blocks, value.markdown, value.html);
       }}
@@ -44,6 +45,8 @@ export default function Page() {
   );
 }
 ```
+
+Set `showToolbar={false}` when you need to hide the top toolbar and keep only the floating toolbar and side menu.
 
 ## Build
 
