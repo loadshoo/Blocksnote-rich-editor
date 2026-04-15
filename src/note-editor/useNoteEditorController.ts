@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Block, BlockNoteEditor, PartialBlock, Styles } from "@blocknote/core";
+import { BlockNoteSchema, createStyleSpec, defaultStyleSpecs, type Block, type BlockNoteEditor, type PartialBlock, type Styles } from "@blocknote/core";
+import { TextSelection } from "prosemirror-state";
 import {
   getDefaultReactSlashMenuItems,
   useCreateBlockNote,
@@ -23,12 +24,56 @@ import {
 import { isImageFile, isVideoFile, resolveUploadResult } from "./media";
 import { createSlashMenuItems } from "./slash-menu";
 import { createToolbarState } from "./toolbar-state";
+import type { LinkFormValues } from "./components/LinkFormModal";
 import type { BlockKind, SlashMenuItem, TextAlign, ToolbarState } from "./model";
 import type {
   LocalMediaAsset,
   NoteEditorProps,
   NoteEditorValueChange,
 } from "@/types";
+
+
+const textColor = createStyleSpec({
+  type: "textColor",
+  propSchema: "string", // 允许任意颜色
+}, {
+    render: (value) => {
+      const dom = document.createElement("span");
+
+      if (value) {
+        dom.style.color = value;
+      }
+
+      return {
+        dom,
+        contentDOM: dom, // 🔥 关键：允许内部继续编辑
+      };
+    },
+  });
+
+const backgroundColor = createStyleSpec({
+  type: "backgroundColor",
+  propSchema: "string",
+}, {
+    render: (value) => {
+      const dom = document.createElement("span");
+
+      if (value) {
+        dom.style.backgroundColor = value;
+      }
+
+      return {
+        dom,
+        contentDOM: dom, // 允许内部继续编辑
+      };
+    },
+  });
+
+const styleSpecs = {
+  ...defaultStyleSpecs,
+  textColor,
+  backgroundColor,
+};
 
 /**
  * 描述编辑器控制器对外暴露的状态和交互接口。
@@ -39,6 +84,11 @@ export interface NoteEditorController {
   pickerType: "image" | "video";
   localAssets: LocalMediaAsset[];
   toolbarState: ToolbarState;
+  linkFormState: {
+    open: boolean;
+    initialUrl: string;
+    initialText: string;
+  };
   slashMenuItems: SlashMenuItem[];
   handleBlockNoteChange: () => void;
   handleFileChange: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
@@ -53,10 +103,20 @@ export interface NoteEditorController {
   setBackgroundColor: (color: string) => void;
   setBlockKind: (kind: BlockKind) => void;
   setTextAlignment: (alignment: TextAlign) => void;
+  createLink: (referenceBlock?: Block<any, any, any>) => void;
+  cancelLinkForm: () => void;
+  submitLinkForm: (values: LinkFormValues) => void;
   undo: () => void;
   redo: () => void;
   nestBlock: () => void;
   unnestBlock: () => void;
+}
+
+interface SavedLinkSelection {
+  from: number;
+  to: number;
+  startBlockId?: string;
+  endBlockId?: string;
 }
 
 /**
@@ -81,17 +141,28 @@ export const useNoteEditorController = (
   const pendingMediaTypeRef = useRef<"image" | "video">("image");
   const pendingInsertAfterBlockRef =
     useRef<Block<any, any, any> | undefined>(undefined);
+  const pendingLinkSelectionRef = useRef<SavedLinkSelection | null>(null);
   const [pickerType, setPickerType] = useState<"image" | "video">("image");
   const [localAssets, setLocalAssets] = useState<LocalMediaAsset[]>([]);
+  const [linkFormState, setLinkFormState] = useState({
+    open: false,
+    initialUrl: "",
+    initialText: "",
+  });
 
   const initialContent = useMemo(
     () => createInitialContent({ ...props, placeholder, editable }),
     [defaultValue, editable, placeholder, props, value],
   );
 
+  const schema = BlockNoteSchema.create({
+    styleSpecs,
+  });
+
   const editor = useCreateBlockNote({
     initialContent,
     placeholder,
+    schema,
     tables: {
       splitCells: true,
       cellBackgroundColor: true,
@@ -229,22 +300,22 @@ export const useNoteEditorController = (
     const block: PartialBlock =
       kind === "image"
         ? {
-            type: "image",
-            props: {
-              name: file.name,
-              url: remote.url,
-              caption: "Locally staged image",
-            },
-          }
+          type: "image",
+          props: {
+            name: file.name,
+            url: remote.url,
+            caption: "Locally staged image",
+          },
+        }
         : {
-            type: "video",
-            props: {
-              name: file.name,
-              url: remote.url,
-              caption: "Locally staged video",
-              showPreview: true,
-            },
-          };
+          type: "video",
+          props: {
+            name: file.name,
+            url: remote.url,
+            caption: "Locally staged video",
+            showPreview: true,
+          },
+        };
 
     const referenceBlock =
       pendingInsertAfterBlockRef.current ??
@@ -318,6 +389,82 @@ export const useNoteEditorController = (
     });
   };
 
+  const createLink = (referenceBlock?: Block<any, any, any>) => {
+    if (referenceBlock) {
+      const currentBlock = editor.getTextCursorPosition().block;
+      if (!currentBlock || currentBlock.id !== referenceBlock.id) {
+        editor.setTextCursorPosition(referenceBlock, "end");
+      }
+    }
+
+    editor.focus();
+
+    const blockSelection = editor.getSelection()?.blocks;
+    const currentBlock = editor.getTextCursorPosition().block;
+    const currentSelection = editor.prosemirrorState.selection;
+
+    pendingLinkSelectionRef.current = {
+      from: currentSelection.from,
+      to: currentSelection.to,
+      startBlockId: blockSelection?.[0]?.id ?? currentBlock.id,
+      endBlockId: blockSelection?.[blockSelection.length - 1]?.id ?? currentBlock.id,
+    };
+
+    setLinkFormState({
+      open: true,
+      initialUrl: editor.getSelectedLinkUrl() ?? "",
+      initialText: editor.getSelectedText(),
+    });
+  };
+
+  const cancelLinkForm = () => {
+    pendingLinkSelectionRef.current = null;
+    setLinkFormState({
+      open: false,
+      initialUrl: "",
+      initialText: "",
+    });
+  };
+
+  const submitLinkForm = ({ url, text }: LinkFormValues) => {
+    const normalizedUrl = url.trim();
+    const normalizedText = text.trim();
+    const savedSelection = pendingLinkSelectionRef.current;
+
+    applyAndSync(() => {
+      editor.focus();
+
+      if (savedSelection) {
+        try {
+          const nextSelection = TextSelection.create(
+            editor.prosemirrorState.doc,
+            savedSelection.from,
+            savedSelection.to,
+          );
+
+          editor.prosemirrorView.dispatch(
+            editor.prosemirrorState.tr.setSelection(nextSelection),
+          );
+        } catch {
+          if (savedSelection.startBlockId && savedSelection.endBlockId) {
+            if (savedSelection.startBlockId === savedSelection.endBlockId) {
+              editor.setTextCursorPosition(savedSelection.startBlockId, "end");
+            } else {
+              editor.setSelection(
+                savedSelection.startBlockId,
+                savedSelection.endBlockId,
+              );
+            }
+          }
+        }
+      }
+
+      editor.createLink(normalizedUrl, normalizedText);
+    });
+
+    cancelLinkForm();
+  };
+
   const undo = () => {
     applyAndSync(() => void editor.undo());
   };
@@ -351,6 +498,7 @@ export const useNoteEditorController = (
     pickerType,
     localAssets,
     toolbarState,
+    linkFormState,
     slashMenuItems,
     handleBlockNoteChange,
     handleFileChange,
@@ -362,6 +510,9 @@ export const useNoteEditorController = (
     setBackgroundColor,
     setBlockKind,
     setTextAlignment,
+    createLink,
+    cancelLinkForm,
+    submitLinkForm,
     undo,
     redo,
     nestBlock,

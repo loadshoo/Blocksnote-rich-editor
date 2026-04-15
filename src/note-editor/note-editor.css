@@ -1,161 +1,499 @@
+/* ===================================================================
+ * NoteEditor — Clean White
+ * 设计方向：纯净白色工作台。适配 1440px 宽屏。
+ * 双层 CSS 变量体系：宿主覆盖公开层，组件内部只引用语义层。
+ * =================================================================== */
+
+/* ── 公开主题变量（宿主可在任意祖先节点覆盖） ─────────────────── */
 :root {
-  --ne-bg: #fafafa;
-  --ne-panel: #ffffff;
-  --ne-border: #e2e8f0;
-  --ne-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 24px 48px -12px rgba(0, 0, 0, 0.06);
-  --ne-text: #0f172a;
-  --ne-muted: #64748b;
-  --ne-accent: #0f172a;
-  --ne-toolbar: rgba(255, 255, 255, 0.95);
-  --ne-font-serif: "Iowan Old Style", "Apple Garamond", "Baskerville", "Times New Roman", "Songti SC", serif;
-  --ne-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --ne-radius-sm: 6px;
-  --ne-radius-md: 10px;
-  --ne-radius-lg: 16px;
+  /* Surface & Background */
+  --note-editor-color-page-bg:        #f0f2f5;
+  --note-editor-color-surface:        #ffffff;
+  --note-editor-color-surface-muted:  #f7f8fa;
+  --note-editor-color-toolbar-bg:     #fafbfc;
+
+  /* Border & Divider */
+  --note-editor-color-border:   #e4e7ed;
+  --note-editor-color-divider:  #edf0f4;
+
+  /* Text */
+  --note-editor-color-text:        #111827;
+  --note-editor-color-text-muted:  #6b7280;
+  --note-editor-color-text-label:  #9ca3af;
+
+  /* Accent（宿主可替换为品牌色） */
+  --note-editor-color-accent:          #2563eb;
+  --note-editor-color-accent-hover:    #1d4ed8;
+  --note-editor-color-accent-contrast: #ffffff;
+  --note-editor-color-accent-soft:     #eff6ff;
+
+  /* Interaction */
+  --note-editor-color-hover:  #f3f4f6;
+  --note-editor-color-active: #e9ebee;
+
+  /* Internal helpers */
+  --note-editor-color-stage-header:      rgba(255, 255, 255, 0.92);
+  --note-editor-color-block-hover:       rgba(37, 99, 235, 0.03);
+  --note-editor-color-chip-border:       rgba(0, 0, 0, 0.10);
+  --note-editor-color-chip-border-hover: rgba(0, 0, 0, 0.22);
+  --note-editor-color-chip-shadow:       rgba(0, 0, 0, 0.06);
+  --note-editor-color-chip-shadow-hover: rgba(0, 0, 0, 0.12);
+
+  /* Shadow */
+  --note-editor-shadow-card:     0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.06);
+  --note-editor-shadow-float:    0 2px 8px rgba(0,0,0,.06), 0 12px 28px rgba(0,0,0,.08);
+  --note-editor-shadow-dropdown: 0 8px 24px rgba(0,0,0,.10);
+
+  /* ── 内部语义变量（唯一引用公开变量的地方） ── */
+  --c-bg:         var(--note-editor-color-page-bg);
+  --c-surface:    var(--note-editor-color-surface);
+  --c-surface-2:  var(--note-editor-color-surface-muted);
+  --c-toolbar-bg: var(--note-editor-color-toolbar-bg);
+  --c-border:     var(--note-editor-color-border);
+  --c-divider:    var(--note-editor-color-divider);
+  --c-text:       var(--note-editor-color-text);
+  --c-muted:      var(--note-editor-color-text-muted);
+  --c-label:      var(--note-editor-color-text-label);
+  --c-accent:          var(--note-editor-color-accent);
+  --c-accent-hover:    var(--note-editor-color-accent-hover);
+  --c-accent-contrast: var(--note-editor-color-accent-contrast);
+  --c-accent-bg:       var(--note-editor-color-accent-soft);
+  --c-hover:  var(--note-editor-color-hover);
+  --c-active: var(--note-editor-color-active);
+  --c-stage-header: var(--note-editor-color-stage-header);
+  --c-block-hover:  var(--note-editor-color-block-hover);
+  --c-chip-border:        var(--note-editor-color-chip-border);
+  --c-chip-border-hover:  var(--note-editor-color-chip-border-hover);
+  --c-chip-shadow:        var(--note-editor-color-chip-shadow);
+  --c-chip-shadow-hover:  var(--note-editor-color-chip-shadow-hover);
+  --shadow-card:     var(--note-editor-shadow-card);
+  --shadow-float:    var(--note-editor-shadow-float);
+  --shadow-dropdown: var(--note-editor-shadow-dropdown);
+
+  /* 排版 */
+  --font-ui:   -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", "Fira Code", "JetBrains Mono", "Menlo", monospace;
+  --font-edit: Georgia, "Noto Serif SC", "STSong", serif;
+
+  /* 圆角 */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
 }
 
+/* ── 页面基础 ──────────────────────────────────────────────── */
 body {
   margin: 0;
-  font-family: var(--ne-font-sans);
-  background: var(--ne-bg);
-  color: var(--ne-text);
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  background: var(--c-bg);
+  color: var(--c-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ── 编辑器外壳 ──── 1440px 居中，两侧留 40px ──────────────── */
 .note-editor-shell {
-  max-width: 1080px;
-  margin: 48px auto;
-  border: 1px solid var(--ne-border);
-  border-radius: var(--ne-radius-lg);
-  background: var(--ne-panel);
-  box-shadow: var(--ne-shadow);
-  overflow: hidden;
+  max-width: 1360px;
+  width: calc(100% - 80px);
+  margin: 40px auto;
   display: flex;
   flex-direction: column;
+  background: var(--c-surface);
+  overflow: hidden;
 }
 
-.note.note.note.no.ant-typography {
+/* ── 头部栏：标题 + 全局操作 ── 固定高度 56px ───────────────── */
+.note-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 32px;
+  height: 56px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface);
+}
+
+.note-editor-header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+}
+
+.note-editor-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.note-editor-title.ant-typography {
   margin: 0;
-  font-family:  font-family:  font-f
-  font-weight: 500;
-  font-size: 28px;
-  letter-spacing: -0.02em;
-  color: var(--ne-text);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c-text);
+  white-space: nowrap;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
+.note-editor-subtitle.ant-typography {
+  font-size: 12px;
+  color: var(--c-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 主工具栏 ── 单行横排，1440px 下充分展开 ───────────────── */
 .note-editor-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 32px;
-  margin-bottom: 24px;
-  padding: 32px 40px 24px;
-  border-bottom: 1px solid var(--ne-border);
-  background: var(--ne-panel);
+  flex-wrap: nowrap;
+  align-items: stretch;
+  height: 48px;
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-toolbar-bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.note-editor-toolbar::-webkit-scrollbar {
+  display: none;
 }
 
 .toolbar-group {
-                                                                                             : 1px solid var(--ne-bord           olbar-group:last-child {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 12px;
+  border-right: 1px solid var(--c-divider);
+  flex-shrink: 0;
+}
+
+.toolbar-group:last-child {
   border-right: none;
-  border-riig  border-riig  border-riig  borant-typography {
-  color: var(--ne-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 4px;
+}
+
+/* 分组标签仅保留无障碍语义，视觉上隐藏 */
+.toolbar-group-label.ant-typography {
+  display: none;
 }
 
 .toolbar-palette-row {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
 }
 
-.toolbar-inline-label.ant-typogra.toolbar-inline-label.ant-typ
-                              12p     color: var(--ne-text);
+.toolbar-inline-label.ant-typography {
+  display: inline-flex;
+  align-items: center;
   font-size: 13px;
-  font-weight: 500;
+  color: var(--c-muted);
+  padding: 0 2px;
 }
 
+/* ── 色块按钮 ─────────────────────────────────────────────── */
 .toolbar-color-chip {
-  width: 22px;
-  height: 22px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--c-chip-border);
   border-radius: 50%;
   cursor: pointer;
-  transition:  transition:  transitiezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
   padding: 0;
-  box-shadow: ins  box-shadow: ins(0,0,0  b02);
+  transition: transform .18s cubic-bezier(.16,1,.3,1), box-shadow .18s ease;
+  box-shadow: 0 1px 3px var(--c-chip-shadow);
 }
 
 .toolbar-color-chip:hover {
-  transform: scale(1.15);
-  box-s  box-s  box-s  box-ba(0, 0, 0, 0.08);
-  border-color: rgba(0, 0, 0, 0.15);
+  transform: scale(1.2) translateY(-1px);
+  box-shadow: 0 4px 10px var(--c-chip-shadow-hover);
+  border-color: var(--c-chip-border-hover);
 }
 
 .toolbar-color-chip.floating {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
 .toolbar-color-chip.is-outline {
-  background: linear-gradient(135deg, transparent 45%, rgba(0, 0, 0, 0.2) 46%, rgba(0, 0, 0, 0.2) 54%, transparent 55%), #ffffff;
-  borde  borde  bordear(--  borde  borde  note  borde  borde  bordear(1;  borde  borde  bordear posit  borde  borde  bordkgrou  borde  borde  borde}
-  bote-editor-sta  bote-editor-sta  bon: sticky;
+  background:
+    linear-gradient(135deg, transparent 44%, rgba(0,0,0,.18) 45%, rgba(0,0,0,.18) 55%, transparent 56%),
+    var(--c-surface);
+  border: 1.5px solid var(--c-border);
+}
+
+/* ── 编辑器内容区 ─────────────────────────────────────────── */
+.note-editor-stage {
+  flex: 1;
+  min-height: 540px;
+  position: relative;
+}
+
+.note-editor-stage-header {
+  position: sticky;
   top: 0;
-  top: 0;
-tor-sta  bote-editor-sta  bon: sticky;
-orde  e-between;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  padding: 16px 40px;
-  background: rgba(255, 255, 255  background: rgbabottom: 1px solid var(--ne-border);
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 32px;
+  background: var(--c-stage-header);
+  border-bottom: 1px solid var(--c-divider);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* BlockNote 内容排版 —— 正文800px居中，宽屏下两侧余白更舒适 */
+.note-editor-stage .bn-container {
+  max-width: 800px;
+  margin: 0 auto;
+  font-family: var(--font-edit);
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--c-text);
+}
+
+.note-editor-stage .bn-editor {
+  padding: 52px 40px 120px;
+}
+
+/* 块悬浮高亮 */
+.note-editor-stage .bn-block-outer {
+  border-radius: var(--r-xs);
+  transition: background .12s ease;
+}
+
+.note-editor-stage .bn-block-outer:hover {
+  background: var(--c-block-hover);
+}
+
+/* ── 浮动格式工具栏 ───────────────────────────────────────── */
+.floating-toolbar-card {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-float);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-.note-editor-stage .bn-container {
-  max-width: 760px;
-  margin: 0 auto;
-  font-family: var(--ne-font-serif);
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--ne-text);
+.floating-toolbar-section {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 0 0;
+  margin-right: 6px;
+  border-right: 1px solid var(--c-divider);
 }
 
-.........................itor........................12.........................itor.............. fl.........................itor.... 16px;
-.........................itorr:.............r(............;
-  bor  bor  bor  bor  bor  bor  bor);
-  bor  bor  bor  bor  bor  bor  bor);
-......r(............;
-....................itor.............. fl.........................ifil....................itor.............. fl.........................ifil....................itor.............. fl.........................ifil.......d ....................itor.............. fl......last-child {
-  padding  padding  padding  padding  pad
+.floating-toolbar-section:last-child {
+  padding-right: 0;
+  margin-right: 0;
+  border-right: none;
 }
 
-.fl.fl.fl.fl.fl.r-la.fl.fl.fl.fl.fl.r-la
-                      d)                      d)                      d)                      d)       form: u                      d) olbar-                      d)            tems:                       d)         or-stage .bn-block-out             -radi                      d)           on               15s                 dito                      r:hover {
-  background: #f8fafc;
+.floating-toolbar-label.ant-typography {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-label);
+  margin-right: 4px;
 }
 
+.floating-toolbar-palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── 颜色弹窗网格 (选色器) ───────────────────────────────────── */
+.color-popover .ant-popover-inner {
+  padding: 10px !important;
+  border-radius: var(--r-md) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+  border: 1px solid var(--c-border) !important;
+}
+
+.color-popover-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 20px);
+  gap: 6px;
+  padding: 2px;
+}
+
+/* ── 侧边菜单 ─────────────────────────────────────────────── */
 .note-editor-side-menu {
-  gap: 4px;
+  gap: 3px;
 }
 
 .note-editor-side-button {
-  border-radius: var(--ne-radius-sm);
-  back  back  back  back  back  back  back  back  back  back  bax-  back  back  back  back  back  backs   back  back  back  back  back  bac.no  back  back  bactton:  back  back  back  back  back  back  back  back  back  back  bax-  back  back  back  back  back  backs   back  back  back  back  back  bac.no  back  back  bactton:  back  back  back  back  back  back  back  back  back  back  bax-  back  back  back  back  back  backs   back  x rgba(15, 23, 42, 0.1) !important;
-}
-.ant-btn-primary:hover {
-  background-color: #334155 !important;
-  border-color: #334155 !important;
-}
-.ant-segmented {
-  border-radius: var(--ne-radius-sm) !important;
-  padding: 4px !important;
-  background-color: #f1f5f9 !important;
-}
-.ant-segmented-item {
-  border-radius: calc(var(--ne-radius-sm) - 2px) !important;
+  border-radius: var(--r-sm) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: var(--c-label) !important;
+  transition: all .15s ease;
 }
 
+.note-editor-side-button:hover {
+  background: var(--c-hover) !important;
+  color: var(--c-text) !important;
+  border-color: var(--c-border) !important;
+}
+
+/* ── Ant Design 覆盖 —— 作用域限定在 .note-editor-shell ────── */
+
+/* 通用按钮 reset */
+.note-editor-shell .ant-btn {
+  font-family: var(--font-ui) !important;
+  font-size: 13px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: var(--r-sm) !important;
+  box-shadow: none !important;
+  border-color: var(--c-border) !important;
+  color: var(--c-text) !important;
+  background: transparent !important;
+  transition: background .12s ease, color .12s ease, border-color .12s ease !important;
+  line-height: 1 !important;
+}
+
+.note-editor-shell .ant-btn:hover:not(:disabled) {
+  background: var(--c-hover) !important;
+  border-color: var(--c-border) !important;
+  color: var(--c-text) !important;
+}
+
+.note-editor-shell .ant-btn:active {
+  background: var(--c-active) !important;
+}
+
+/* 仅图标按钮 */
+.note-editor-shell .ant-btn.ant-btn-icon-only {
+  width: 30px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* text 按钮 */
+.note-editor-shell .ant-btn-text {
+  border-color: transparent !important;
+}
+.note-editor-shell .ant-btn-text:hover:not(:disabled) {
+  background: var(--c-hover) !important;
+  border-color: transparent !important;
+}
+
+/* default 按钮 */
+.note-editor-shell .ant-btn-default {
+  background: var(--c-surface) !important;
+}
+
+/* primary 按钮 */
+.note-editor-shell .ant-btn-primary {
+  background: var(--c-accent) !important;
+  border-color: var(--c-accent) !important;
+  color: var(--c-accent-contrast) !important;
+}
+.note-editor-shell .ant-btn-primary:hover:not(:disabled) {
+  background: var(--c-accent-hover) !important;
+  border-color: var(--c-accent-hover) !important;
+  color: var(--c-accent-contrast) !important;
+}
+
+/* header 区域按钮尺寸稍大 */
+.note-editor-header .ant-btn {
+  height: 34px !important;
+}
+.note-editor-header .ant-btn.ant-btn-primary {
+  padding: 0 16px !important;
+}
+.note-editor-header .ant-btn.ant-btn-icon-only {
+  width: 34px !important;
+  padding: 0 !important;
+}
+
+/* Segmented */
+.note-editor-shell .ant-segmented {
+  font-family: var(--font-ui) !important;
+  font-size: 12px !important;
+  border-radius: var(--r-sm) !important;
+  background: var(--c-active) !important;
+  border: 1px solid var(--c-border) !important;
+  padding: 2px !important;
+  box-shadow: none !important;
+  height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.note-editor-shell .ant-segmented-item {
+  border-radius: calc(var(--r-sm) - 1px) !important;
+  color: var(--c-muted) !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  padding: 0 8px !important;
+  height: 22px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  transition: color .12s ease !important;
+}
+
+.note-editor-shell .ant-segmented-item:hover {
+  color: var(--c-text) !important;
+}
+
+.note-editor-shell .ant-segmented-item-selected {
+  background: var(--c-surface) !important;
+  color: var(--c-text) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08) !important;
+}
+
+/* Tag */
+.note-editor-shell .ant-tag {
+  border-radius: var(--r-xs) !important;
+  font-size: 11px !important;
+}
+
+/* Tooltip */
+.ant-tooltip-inner {
+  font-family: var(--font-ui) !important;
+  font-size: 12px !important;
+  border-radius: var(--r-sm) !important;
+}
+
+/* Dropdown / Menu */
+.note-editor-side-dropdown {
+  border-radius: var(--r-lg) !important;
+  border: 1px solid var(--c-border) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+  background: var(--c-surface) !important;
+  overflow: hidden;
+  min-width: 180px !important;
+}
+
+.note-editor-side-label {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--c-label) !important;
+  padding: 10px 12px 4px !important;
+}

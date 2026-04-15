@@ -62,4 +62,14 @@ export interface NoteEditorProps {
   placeholder?: string;
   editable?: boolean;
   className?: string;
+  /**
+   * 自定义文字颜色面板（替换内置默认值）。
+   * 元素格式：{ label: string; value: string }
+   */
+  textColors?: Array<{ label: string; value: string }>;
+  /**
+   * 自定义文字背景色面板（替换内置默认值）。
+   * 元素格式：{ label: string; value: string }
+   */
+  backgroundColors?: Array<{ label: string; value: string }>;
 }

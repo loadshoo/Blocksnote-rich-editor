@@ -24,13 +24,13 @@ export const DemoApp = () => {
         },
       }}
     >
-      <Layout
+      {/* <Layout
         style={{
           minHeight: "100vh",
           background: "transparent",
         }}
-      >
-        <Header
+      > */}
+        {/* <Header
           style={{
             background: "transparent",
             height: "auto",
@@ -55,9 +55,9 @@ export const DemoApp = () => {
               Current blocks: {summary?.blocks.length ?? 0}. Staged media: {assets.length}.
             </Typography.Text>
           </Space>
-        </Header>
+        </Header> */}
 
-        <Content style={{ padding: "20px 32px 40px" }}>
+        {/* <Content> */}
           <NoteEditor
             onChange={setSummary}
             onLocalAssetsChange={setAssets}
@@ -69,8 +69,8 @@ export const DemoApp = () => {
               },
             })}
           />
-        </Content>
-      </Layout>
+        {/* </Content> */}
+      {/* </Layout> */}
     </ConfigProvider>
   );
 };

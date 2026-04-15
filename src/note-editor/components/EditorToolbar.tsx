@@ -1,24 +1,27 @@
 import {
   BgColorsOutlined,
   BoldOutlined,
+  CheckSquareOutlined,
   CodeOutlined,
   FileImageOutlined,
   FontColorsOutlined,
   InsertRowBelowOutlined,
   ItalicOutlined,
+  LineOutlined,
+  LinkOutlined,
   MenuOutlined,
   OrderedListOutlined,
   PlaySquareOutlined,
   RedoOutlined,
-  SendOutlined,
   StrikethroughOutlined,
   UndoOutlined,
   UnderlineOutlined,
 } from "@ant-design/icons";
-import { Button, Divider, Flex, Segmented, Space, Tag, Tooltip, Typography } from "antd";
+import { Button, Segmented, Tooltip } from "antd";
 import { preserveEditorSelection } from "../block-utils";
+import { ColorPopover } from "./ColorPopover";
 import { HIGHLIGHT_PALETTE, STYLE_PALETTE } from "../model";
-import type { BlockKind, TextAlign, ToolbarState } from "../model";
+import type { BlockKind, PaletteOption, TextAlign, ToolbarState } from "../model";
 
 /**
  * 描述主工具栏组件依赖的交互回调。
@@ -38,11 +41,16 @@ export interface EditorToolbarProps {
   onSetTextAlignment: (alignment: TextAlign) => void;
   onSetTextColor: (color: string) => void;
   onSetBackgroundColor: (color: string) => void;
+  onCreateLink: () => void;
   onNestBlock: () => void;
   onUnnestBlock: () => void;
   onOpenMediaPicker: (kind: "image" | "video") => void;
   onInsertTable: () => void;
   onInsertDivider: () => void;
+  /** 调用方可覆盖文字颜色列表，不传则使用内置默认值 */
+  textColors?: PaletteOption[];
+  /** 调用方可覆盖背景色列表，不传则使用内置默认值 */
+  backgroundColors?: PaletteOption[];
 }
 
 /**
@@ -60,211 +68,173 @@ export const EditorToolbar = ({
   onSetTextAlignment,
   onSetTextColor,
   onSetBackgroundColor,
+  onCreateLink,
   onNestBlock,
   onUnnestBlock,
   onOpenMediaPicker,
   onInsertTable,
   onInsertDivider,
+  textColors,
+  backgroundColors,
 }: EditorToolbarProps) => {
+  const resolvedTextColors = textColors ?? STYLE_PALETTE;
+  const resolvedBgColors = backgroundColors ?? HIGHLIGHT_PALETTE;
+
   return (
-    <>
-      <Flex justify="space-between" align="center" wrap="wrap" gap={16}>
-        <Space size={12} wrap>
-          <div>
-            <Typography.Title level={4} className="note-editor-title">
-              NoteEditor
-            </Typography.Title>
-            <Typography.Text type="secondary">
-              Grouped tools and block-based editing for enterprise documentation workflows
-            </Typography.Text>
-          </div>
-          <Tag color="gold">Feishu-like UX</Tag>
-          <Tag color="blue">Grouped Toolbar</Tag>
-          <Tag color="cyan">BlockNote</Tag>
-        </Space>
+    <div className="note-editor-toolbar">
 
-        <Space wrap>
-          <Button icon={<UndoOutlined />} disabled={!toolbarState.canUndo} onClick={onUndo} />
-          <Button icon={<RedoOutlined />} disabled={!toolbarState.canRedo} onClick={onRedo} />
-          <Button type="primary" icon={<SendOutlined />}>
-            Reserved workflow action
-          </Button>
-        </Space>
-      </Flex>
-
-      <Divider />
-
-      <div className="note-editor-toolbar">
-        <div className="toolbar-group">
-          <Typography.Text className="toolbar-group-label">Text styles</Typography.Text>
-          <Space size={8} wrap>
-            <Tooltip title="Bold">
-              <Button
-                type={toolbarState.activeStyles.bold ? "primary" : "default"}
-                icon={<BoldOutlined />}
-                onClick={() => onApplyTextStyle({ bold: true })}
-              />
-            </Tooltip>
-            <Tooltip title="Italic">
-              <Button
-                type={toolbarState.activeStyles.italic ? "primary" : "default"}
-                icon={<ItalicOutlined />}
-                onClick={() => onApplyTextStyle({ italic: true })}
-              />
-            </Tooltip>
-            <Tooltip title="Underline">
-              <Button
-                type={toolbarState.activeStyles.underline ? "primary" : "default"}
-                icon={<UnderlineOutlined />}
-                onClick={() => onApplyTextStyle({ underline: true })}
-              />
-            </Tooltip>
-            <Tooltip title="Strikethrough">
-              <Button
-                type={toolbarState.activeStyles.strike ? "primary" : "default"}
-                icon={<StrikethroughOutlined />}
-                onClick={() => onApplyTextStyle({ strike: true })}
-              />
-            </Tooltip>
-            <Tooltip title="Inline code">
-              <Button
-                type={toolbarState.activeStyles.code ? "primary" : "default"}
-                icon={<CodeOutlined />}
-                onClick={() => onApplyTextStyle({ code: true })}
-              />
-            </Tooltip>
-          </Space>
-        </div>
-
-        <div className="toolbar-group">
-          <Typography.Text className="toolbar-group-label">Document structure</Typography.Text>
-          <Segmented
-            value={toolbarState.currentBlock}
-            onChange={(value) => onSetBlockKind(value as BlockKind)}
-            options={[
-              { label: "Body", value: "paragraph" },
-              { label: "H1", value: "heading-1" },
-              { label: "H2", value: "heading-2" },
-              { label: "H3", value: "heading-3" },
-              { label: "Quote", value: "quote" },
-              { label: "Code block", value: "codeBlock" },
-            ]}
+      {/* 分组：撤销/重做 */}
+      <div className="toolbar-group" aria-label="History">
+        <Tooltip title="Undo (⌘Z)">
+          <Button
+            type="text"
+            icon={<UndoOutlined />}
+            disabled={!toolbarState.canUndo}
+            onClick={onUndo}
           />
-          <Space size={8} wrap>
-            <Button
-              type={
-                toolbarState.currentBlock === "bulletListItem" ? "primary" : "default"
-              }
-              icon={<MenuOutlined />}
-              onClick={() => onSetBlockKind("bulletListItem")}
-            >
-              Bullet list
-            </Button>
-            <Button
-              type={
-                toolbarState.currentBlock === "numberedListItem"
-                  ? "primary"
-                  : "default"
-              }
-              icon={<OrderedListOutlined />}
-              onClick={() => onSetBlockKind("numberedListItem")}
-            >
-              Numbered list
-            </Button>
-            <Button
-              type={
-                toolbarState.currentBlock === "checkListItem" ? "primary" : "default"
-              }
-              onClick={() => onSetBlockKind("checkListItem")}
-            >
-              Checklist
-            </Button>
-          </Space>
-        </div>
-
-        <div className="toolbar-group">
-          <Typography.Text className="toolbar-group-label">Layout and hierarchy</Typography.Text>
-          <Segmented
-            value={toolbarState.textAlignment}
-            onChange={(value) => onSetTextAlignment(value as TextAlign)}
-            options={[
-              { label: "Left", value: "left" },
-              { label: "Center", value: "center" },
-              { label: "Right", value: "right" },
-              { label: "Justify", value: "justify" },
-            ]}
+        </Tooltip>
+        <Tooltip title="Redo (⌘⇧Z)">
+          <Button
+            type="text"
+            icon={<RedoOutlined />}
+            disabled={!toolbarState.canRedo}
+            onClick={onRedo}
           />
-          <Space size={8} wrap>
-            <Button disabled={!toolbarState.canNest} onClick={onNestBlock}>
-              Indent
-            </Button>
-            <Button disabled={!toolbarState.canUnnest} onClick={onUnnestBlock}>
-              Outdent
-            </Button>
-          </Space>
-        </div>
-
-        <div className="toolbar-group">
-          <Typography.Text className="toolbar-group-label">Accent colors</Typography.Text>
-          <div className="toolbar-palette-row">
-            <Space size={6} wrap>
-              <Typography.Text className="toolbar-inline-label">
-                <FontColorsOutlined /> Text
-              </Typography.Text>
-              {STYLE_PALETTE.map((item) => (
-                <Tooltip key={item.value} title={item.label}>
-                  <button
-                    className="toolbar-color-chip"
-                    style={{ background: item.value }}
-                    onMouseDown={preserveEditorSelection}
-                    onClick={() => onSetTextColor(item.value)}
-                    type="button"
-                  />
-                </Tooltip>
-              ))}
-            </Space>
-            <Space size={6} wrap>
-              <Typography.Text className="toolbar-inline-label">
-                <BgColorsOutlined /> Background
-              </Typography.Text>
-              {HIGHLIGHT_PALETTE.map((item) => (
-                <Tooltip key={item.value} title={item.label}>
-                  <button
-                    className={[
-                      "toolbar-color-chip",
-                      item.value === "default" ? "is-outline" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    style={
-                      item.value === "default" ? undefined : { background: item.value }
-                    }
-                    onMouseDown={preserveEditorSelection}
-                    onClick={() => onSetBackgroundColor(item.value)}
-                    type="button"
-                  />
-                </Tooltip>
-              ))}
-            </Space>
-          </div>
-        </div>
-
-        <div className="toolbar-group">
-          <Typography.Text className="toolbar-group-label">Insert content</Typography.Text>
-          <Space size={8} wrap>
-            <Button icon={<FileImageOutlined />} onClick={() => onOpenMediaPicker("image")}>
-              Image
-            </Button>
-            <Button icon={<PlaySquareOutlined />} onClick={() => onOpenMediaPicker("video")}>
-              Video
-            </Button>
-            <Button icon={<InsertRowBelowOutlined />} onClick={onInsertTable}>
-              Table
-            </Button>
-            <Button onClick={onInsertDivider}>Divider</Button>
-          </Space>
-        </div>
+        </Tooltip>
       </div>
-    </>
+
+      {/* 分组：文本样式 */}
+      <div className="toolbar-group" aria-label="Text styles">
+        <Tooltip title="Bold">
+          <Button
+            type={toolbarState.activeStyles.bold ? "primary" : "text"}
+            icon={<BoldOutlined />}
+            onClick={() => onApplyTextStyle({ bold: true })}
+          />
+        </Tooltip>
+        <Tooltip title="Italic">
+          <Button
+            type={toolbarState.activeStyles.italic ? "primary" : "text"}
+            icon={<ItalicOutlined />}
+            onClick={() => onApplyTextStyle({ italic: true })}
+          />
+        </Tooltip>
+        <Tooltip title="Underline">
+          <Button
+            type={toolbarState.activeStyles.underline ? "primary" : "text"}
+            icon={<UnderlineOutlined />}
+            onClick={() => onApplyTextStyle({ underline: true })}
+          />
+        </Tooltip>
+        <Tooltip title="Strikethrough">
+          <Button
+            type={toolbarState.activeStyles.strike ? "primary" : "text"}
+            icon={<StrikethroughOutlined />}
+            onClick={() => onApplyTextStyle({ strike: true })}
+          />
+        </Tooltip>
+        <Tooltip title="Inline code">
+          <Button
+            type={toolbarState.activeStyles.code ? "primary" : "text"}
+            icon={<CodeOutlined />}
+            onClick={() => onApplyTextStyle({ code: true })}
+          />
+        </Tooltip>
+        <Tooltip title="Create link">
+          <Button
+            type="text"
+            icon={<LinkOutlined />}
+            onMouseDown={preserveEditorSelection}
+            onClick={onCreateLink}
+          />
+        </Tooltip>
+        <ColorPopover
+          title="Text color"
+          palette={resolvedTextColors}
+          icon={<FontColorsOutlined />}
+          onSelect={onSetTextColor}
+        />
+        <ColorPopover
+          title="Background color"
+          palette={resolvedBgColors}
+          icon={<BgColorsOutlined />}
+          onSelect={onSetBackgroundColor}
+        />
+      </div>
+
+      {/* 分组：块类型 */}
+      <div className="toolbar-group" aria-label="Block type">
+        <Segmented
+          value={toolbarState.currentBlock}
+          onChange={(value) => onSetBlockKind(value as BlockKind)}
+          options={[
+            { label: "P",     value: "paragraph",  title: "Paragraph" },
+            { label: "H1",    value: "heading-1" },
+            { label: "H2",    value: "heading-2" },
+            { label: "H3",    value: "heading-3" },
+            { label: "Quote", value: "quote" },
+            { label: "Code",  value: "codeBlock" },
+          ]}
+        />
+        <Tooltip title="Bullet list">
+          <Button
+            type={toolbarState.currentBlock === "bulletListItem" ? "primary" : "text"}
+            icon={<MenuOutlined />}
+            onClick={() => onSetBlockKind("bulletListItem")}
+          />
+        </Tooltip>
+        <Tooltip title="Numbered list">
+          <Button
+            type={toolbarState.currentBlock === "numberedListItem" ? "primary" : "text"}
+            icon={<OrderedListOutlined />}
+            onClick={() => onSetBlockKind("numberedListItem")}
+          />
+        </Tooltip>
+        <Tooltip title="Checklist">
+          <Button
+            type={toolbarState.currentBlock === "checkListItem" ? "primary" : "text"}
+            icon={<CheckSquareOutlined />}
+            onClick={() => onSetBlockKind("checkListItem")}
+          />
+        </Tooltip>
+      </div>
+
+      {/* 分组：对齐 & 层级 */}
+      <div className="toolbar-group" aria-label="Layout">
+        <Segmented
+          value={toolbarState.textAlignment}
+          onChange={(value) => onSetTextAlignment(value as TextAlign)}
+          options={[
+            { label: "L", value: "left",    title: "Align left" },
+            { label: "C", value: "center",  title: "Center" },
+            { label: "R", value: "right",   title: "Align right" },
+            { label: "J", value: "justify", title: "Justify" },
+          ]}
+        />
+        <Tooltip title="Indent">
+          <Button type="text" disabled={!toolbarState.canNest} onClick={onNestBlock}>→</Button>
+        </Tooltip>
+        <Tooltip title="Outdent">
+          <Button type="text" disabled={!toolbarState.canUnnest} onClick={onUnnestBlock}>←</Button>
+        </Tooltip>
+      </div>
+      {/* 分组：插入内容 */}
+      <div className="toolbar-group" aria-label="Insert">
+        <Tooltip title="Insert image">
+          <Button type="text" icon={<FileImageOutlined />} onClick={() => onOpenMediaPicker("image")} />
+        </Tooltip>
+        <Tooltip title="Insert video">
+          <Button type="text" icon={<PlaySquareOutlined />} onClick={() => onOpenMediaPicker("video")} />
+        </Tooltip>
+        <Tooltip title="Insert table">
+          <Button type="text" icon={<InsertRowBelowOutlined />} onClick={onInsertTable} />
+        </Tooltip>
+        <Tooltip title="Insert divider">
+          <Button type="text" icon={<LineOutlined />} onClick={onInsertDivider} />
+        </Tooltip>
+      </div>
+
+    </div>
   );
 };
+

@@ -21,6 +21,7 @@ export const createToolbarState = (editor: BlockNoteEditor): ToolbarState => {
   return {
     activeStyles: editor.getActiveStyles(),
     currentBlock: inferBlockKind(currentBlock),
+    isTableContext: currentBlock?.type === "table",
     textAlignment: alignment,
     canUndo: canCommands.undo?.() ?? true,
     canRedo: canCommands.redo?.() ?? true,

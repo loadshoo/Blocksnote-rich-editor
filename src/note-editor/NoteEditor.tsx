@@ -1,19 +1,100 @@
-import { filterSuggestionItems } from "@blocknote/core";
+import { filterSuggestionItems, mapTableCell, type PartialBlock } from "@blocknote/core";
 import {
   FormattingToolbarController,
   SideMenuController,
   SuggestionMenuController,
 } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
-import { Card, Divider, Flex, Space, Tag, Typography } from "antd";
+import { useId, useMemo } from "react";
 import { EditorSideMenu } from "./components/EditorSideMenu";
 import { EditorToolbar } from "./components/EditorToolbar";
 import { FloatingFormattingToolbar } from "./components/FloatingFormattingToolbar";
+import { LinkFormModal } from "./components/LinkFormModal";
 import { useNoteEditorController } from "./useNoteEditorController";
 import type { NoteEditorProps } from "@/types";
 import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
 import "./note-editor.css";
+
+const BLOCKNOTE_NAMED_COLORS = new Set([
+  "default",
+  "gray",
+  "brown",
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "purple",
+  "pink",
+]);
+
+const escapeCssAttributeValue = (value: string) =>
+  value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+
+const collectCustomTableCellColors = (blocks: PartialBlock[]) => {
+  const textColors = new Set<string>();
+  const backgroundColors = new Set<string>();
+
+  const visitBlocks = (items: PartialBlock[]) => {
+    items.forEach((block) => {
+      if (block.type === "table" && block.content?.type === "tableContent") {
+        block.content.rows.forEach((row) => {
+          row.cells.forEach((cell) => {
+            const mappedCell = mapTableCell(cell);
+            const textColor = mappedCell.props.textColor;
+            const backgroundColor = mappedCell.props.backgroundColor;
+
+            if (textColor && !BLOCKNOTE_NAMED_COLORS.has(textColor)) {
+              textColors.add(textColor);
+            }
+
+            if (backgroundColor && !BLOCKNOTE_NAMED_COLORS.has(backgroundColor)) {
+              backgroundColors.add(backgroundColor);
+            }
+          });
+        });
+      }
+
+      if (block.children?.length) {
+        visitBlocks(block.children as PartialBlock[]);
+      }
+    });
+  };
+
+  visitBlocks(blocks);
+
+  return {
+    textColors: [...textColors],
+    backgroundColors: [...backgroundColors],
+  };
+};
+
+const createTableCellColorRules = (
+  instanceId: string,
+  blocks: PartialBlock[],
+) => {
+  const customColors = collectCustomTableCellColors(blocks);
+
+  const textRules = customColors.textColors.map((value) => {
+      const escapedValue = escapeCssAttributeValue(value);
+      return `${[
+        `[data-note-editor-instance="${instanceId}"] [data-content-type="table"] td[data-text-color="${escapedValue}"]`,
+        `[data-note-editor-instance="${instanceId}"] [data-content-type="table"] th[data-text-color="${escapedValue}"]`,
+      ].join(", ")} { color: ${value} !important; }`;
+    });
+
+  const backgroundRules = customColors.backgroundColors.map((value) => {
+      const escapedValue = escapeCssAttributeValue(value);
+      return `${[
+        `[data-note-editor-instance="${instanceId}"] [data-content-type="table"] td[data-background-color="${escapedValue}"]`,
+        `[data-note-editor-instance="${instanceId}"] [data-content-type="table"] th[data-background-color="${escapedValue}"]`,
+      ].join(", ")} { background-color: ${value} !important; }`;
+    });
+
+  return [...textRules, ...backgroundRules].join("\n");
+};
+
 /**
  * 负责组合工具栏、BlockNote 视图和媒体输入控件的编辑器容器组件。
  *
@@ -22,6 +103,19 @@ import "./note-editor.css";
  */
 export const NoteEditor = ({ className, ...props }: NoteEditorProps) => {
   const controller = useNoteEditorController(props);
+  const instanceId = useId();
+  const tableCellColorStyles = useMemo(
+    () => createTableCellColorRules(instanceId, controller.editor.document),
+    [controller.editor.document, controller.toolbarState, instanceId],
+  );
+
+  const FormattingToolbar = () => (
+    <FloatingFormattingToolbar
+      textColors={props.textColors}
+      backgroundColors={props.backgroundColors}
+      onCreateLink={() => controller.createLink()}
+    />
+  );
 
   const SideMenu = () => (
     <EditorSideMenu
@@ -29,11 +123,16 @@ export const NoteEditor = ({ className, ...props }: NoteEditorProps) => {
       onOpenMediaPicker={controller.openMediaPicker}
       onInsertTable={controller.insertTable}
       onInsertDivider={controller.insertDivider}
+      onCreateLink={controller.createLink}
     />
   );
 
   return (
-    <Card className={["note-editor-shell", className].filter(Boolean).join(" ")}>
+    <div
+      className={["note-editor-shell", className].filter(Boolean).join(" ")}
+      data-note-editor-instance={instanceId}
+    >
+      {tableCellColorStyles ? <style>{tableCellColorStyles}</style> : null}
       <EditorToolbar
         toolbarState={controller.toolbarState}
         onUndo={controller.undo}
@@ -43,25 +142,17 @@ export const NoteEditor = ({ className, ...props }: NoteEditorProps) => {
         onSetTextAlignment={controller.setTextAlignment}
         onSetTextColor={controller.setTextColor}
         onSetBackgroundColor={controller.setBackgroundColor}
+        onCreateLink={() => controller.createLink()}
         onNestBlock={controller.nestBlock}
         onUnnestBlock={controller.unnestBlock}
         onOpenMediaPicker={controller.openMediaPicker}
         onInsertTable={() => controller.insertTable()}
         onInsertDivider={() => controller.insertDivider()}
+        textColors={props.textColors}
+        backgroundColors={props.backgroundColors}
       />
 
       <div className="note-editor-stage">
-        <div className="note-editor-stage-header">
-          <Space wrap>
-            <Tag color="processing">/ Slash Menu</Tag>
-            <Tag color="success">Grouped toolbar</Tag>
-            <Tag color="default">Local media staging</Tag>
-          </Space>
-          <Typography.Text type="secondary">
-            Features are grouped by writing, structure, layout, and insertion to reduce search friction.
-          </Typography.Text>
-        </div>
-
         <BlockNoteView
           editor={controller.editor}
           editable={props.editable ?? true}
@@ -70,10 +161,10 @@ export const NoteEditor = ({ className, ...props }: NoteEditorProps) => {
           linkToolbar
           sideMenu={false}
           filePanel
-          tableHandles
+          tableHandles={false}
           onChange={controller.handleBlockNoteChange}
         >
-          <FormattingToolbarController formattingToolbar={FloatingFormattingToolbar} />
+          <FormattingToolbarController formattingToolbar={FormattingToolbar} />
           <SideMenuController sideMenu={SideMenu} />
           <SuggestionMenuController
             triggerCharacter="/"
@@ -84,30 +175,24 @@ export const NoteEditor = ({ className, ...props }: NoteEditorProps) => {
         </BlockNoteView>
       </div>
 
-      <Divider />
-
-      <Flex justify="space-between" align="center" wrap="wrap" gap={16}>
-        <Typography.Text type="secondary">
-          {controller.localAssets.length} locally staged media items. Switch to server uploads through the uploadFile hook.
-        </Typography.Text>
-        <Space wrap>
-          {controller.localAssets.slice(-3).map((asset) => (
-            <Tag key={asset.id} color={asset.kind === "image" ? "green" : "magenta"}>
-              {asset.kind === "image" ? "Image" : "Video"} · {asset.name}
-            </Tag>
-          ))}
-        </Space>
-      </Flex>
-
       <input
         ref={controller.fileInputRef}
         className="note-editor-hidden-input"
         type="file"
+        style={{ display: "none" }}
         accept={controller.pickerType === "image" ? "image/*" : "video/*"}
         onChange={(event) => {
           void controller.handleFileChange(event);
         }}
       />
-    </Card>
+
+      <LinkFormModal
+        open={controller.linkFormState.open}
+        initialUrl={controller.linkFormState.initialUrl}
+        initialText={controller.linkFormState.initialText}
+        onCancel={controller.cancelLinkForm}
+        onSubmit={controller.submitLinkForm}
+      />
+    </div>
   );
 };

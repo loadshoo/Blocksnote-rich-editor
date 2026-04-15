@@ -13,6 +13,7 @@ import {
   FileImageOutlined,
   HolderOutlined,
   InsertRowBelowOutlined,
+  LinkOutlined,
   MenuOutlined,
   OrderedListOutlined,
   PlaySquareOutlined,
@@ -34,6 +35,7 @@ export interface EditorSideMenuProps {
   ) => void;
   onInsertTable: (referenceBlock?: Block<any, any, any>) => void;
   onInsertDivider: (referenceBlock?: Block<any, any, any>) => void;
+  onCreateLink: (referenceBlock?: Block<any, any, any>) => void;
 }
 
 /**
@@ -47,6 +49,7 @@ export const EditorSideMenu = ({
   onOpenMediaPicker,
   onInsertTable,
   onInsertDivider,
+  onCreateLink,
 }: EditorSideMenuProps) => {
   const Components = useComponentsContext()!;
   const block = useExtensionState(SideMenuExtension, {
@@ -240,6 +243,17 @@ export const EditorSideMenu = ({
             onClick={() => editor.updateBlock(block, createBlockUpdate("quote"))}
           >
             Convert to quote
+          </Components.Generic.Menu.Item>
+
+          <Components.Generic.Menu.Divider />
+          <Components.Generic.Menu.Label className="note-editor-side-label">
+            Text actions
+          </Components.Generic.Menu.Label>
+          <Components.Generic.Menu.Item
+            onClick={() => onCreateLink(block)}
+            icon={<LinkOutlined />}
+          >
+            Create link
           </Components.Generic.Menu.Item>
 
           <Components.Generic.Menu.Divider />

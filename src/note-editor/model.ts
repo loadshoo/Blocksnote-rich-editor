@@ -26,6 +26,7 @@ export type BlockKind =
 export interface ToolbarState {
   activeStyles: Styles<any>;
   currentBlock: BlockKind;
+  isTableContext: boolean;
   textAlignment: TextAlign;
   canUndo: boolean;
   canRedo: boolean;
@@ -50,21 +51,39 @@ export type SlashMenuItem = DefaultReactSuggestionItem & {
 };
 
 /**
- * 定义编辑器文字颜色候选项。
+ * 默认编辑器文字颜色候选项（可通过 NoteEditorProps.textColors 覆盖）。
  */
 export const STYLE_PALETTE: readonly PaletteOption[] = [
-  { label: "Ink Black", value: "#182230" },
-  { label: "Ocean Blue", value: "#1d4ed8" },
-  { label: "Teal", value: "#0f766e" },
-  { label: "Maple Red", value: "#c2410c" },
+  { label: "Default",     value: "default" },
+  { label: "Black",       value: "#0f172a" },
+  { label: "Dark Gray",   value: "#374151" },
+  { label: "Gray",        value: "#6b7280" },
+  { label: "Brown",       value: "#78350f" },
+  { label: "Orange",      value: "#c2410c" },
+  { label: "Yellow",      value: "#b45309" },
+  { label: "Green",       value: "#166534" },
+  { label: "Teal",        value: "#0f766e" },
+  { label: "Blue",        value: "#1d4ed8" },
+  { label: "Indigo",      value: "#4338ca" },
+  { label: "Purple",      value: "#7e22ce" },
+  { label: "Pink",        value: "#be185d" },
+  { label: "Red",         value: "#b91c1c" },
 ] as const;
 
 /**
- * 定义编辑器文字高亮候选项。
+ * 默认编辑器文字高亮候选项（可通过 NoteEditorProps.backgroundColors 覆盖）。
  */
 export const HIGHLIGHT_PALETTE: readonly PaletteOption[] = [
-  { label: "No Fill", value: "default" },
-  { label: "Cream", value: "#fef3c7" },
-  { label: "Mint", value: "#ccfbf1" },
-  { label: "Mist Blue", value: "#dbeafe" },
+  { label: "No Fill",     value: "default" },
+  { label: "Stone",       value: "#f5f5f4" },
+  { label: "Cream",       value: "#fef9c3" },
+  { label: "Peach",       value: "#fef2f2" },
+  { label: "Lavender",    value: "#f5f3ff" },
+  { label: "Mint",        value: "#f0fdf4" },
+  { label: "Sky",         value: "#f0f9ff" },
+  { label: "Orange Soft", value: "#fff7ed" },
+  { label: "Pink Soft",   value: "#fdf2f8" },
+  { label: "Yellow",      value: "#fef3c7" },
+  { label: "Teal Light",  value: "#ccfbf1" },
+  { label: "Blue Light",  value: "#dbeafe" },
 ] as const;
