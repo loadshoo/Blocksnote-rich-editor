@@ -1,5 +1,5 @@
 {
-  "name": "noteediter",
+  "name": "note-editor",
   "version": "0.1.0",
   "description": "A BlockNote-based enterprise rich text editor component library.",
   "type": "module",
@@ -21,6 +21,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:demo": "vite build --mode demo",
+    "prepublishOnly": "npm run build",
     "preview": "vite preview"
   },
   "keywords": [
@@ -30,14 +31,18 @@
     "blocknote",
     "antd"
   ],
-  "author": "Codex",
+  "author": "lucas.xia",
   "license": "ISC",
-  "peerDependencies": {
-    "antd": "^6.3.5",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/loadshoo/Blocksnote-rich-editor.git"
   },
-  "dependencies": {
+  "homepage": "https://github.com/loadshoo/Blocksnote-rich-editor#readme",
+  "bugs": {
+    "url": "https://github.com/loadshoo/Blocksnote-rich-editor/issues"
+  },
+  "peerDependencies": {
+    "@ant-design/icons": "^6.1.0",
     "@blocknote/core": "^0.48.0",
     "@blocknote/mantine": "^0.48.0",
     "@blocknote/react": "^0.48.0",
@@ -46,6 +51,13 @@
     "react-dom": "^19.2.5"
   },
   "devDependencies": {
+    "@ant-design/icons": "^6.1.0",
+    "@blocknote/core": "^0.48.0",
+    "@blocknote/mantine": "^0.48.0",
+    "@blocknote/react": "^0.48.0",
+    "antd": "^6.3.5",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.7.0",

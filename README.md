@@ -10,7 +10,23 @@ A rich text editor component library scaffold built with React, TypeScript, Ant 
 - Reserved uploadFile hook for future server integration
 - Library packaging with type declaration output
 
-## Getting Started
+## Install
+
+Install the package itself:
+
+```bash
+npm install note-editor
+```
+
+Install peer dependencies required by the component library:
+
+```bash
+npm install react react-dom antd @ant-design/icons @blocknote/core @blocknote/react @blocknote/mantine
+```
+
+If you use `pnpm` or `yarn`, install the same package set with the equivalent command.
+
+## Local Development
 
 ```bash
 npm install
@@ -20,7 +36,8 @@ npm run dev
 ## Usage
 
 ```tsx
-import { NoteEditor } from "noteediter";
+import { NoteEditor } from "note-editor";
+import "note-editor/dist/style.css";
 
 export default function Page() {
   return (
@@ -46,12 +63,26 @@ export default function Page() {
 }
 ```
 
+The host application must provide all peer dependencies listed above.
+
 Set `showToolbar={false}` when you need to hide the top toolbar and keep only the floating toolbar and side menu.
+
+## TypeScript
+
+The package ships with declaration files. No additional type configuration is required in a standard React + TypeScript project.
 
 ## Build
 
 ```bash
 npm run build
+```
+
+## Publish to npm
+
+```bash
+npm run build
+npm pack --dry-run
+npm publish --access public
 ```
 
 ## Publish to a Private npm Registry
