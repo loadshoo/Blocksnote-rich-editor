@@ -47,34 +47,6 @@ export const DemoApp = () => {
         },
       }}
     >
-      <Space
-        style={{
-          position: "fixed",
-          top: 16,
-          right: 24,
-          zIndex: 20,
-          padding: 8,
-          borderRadius: 12,
-          background: themeMode === "dark" ? "#171b20" : "#ffffff",
-          boxShadow: "0 8px 24px rgba(0,0,0,.12)",
-        }}
-      >
-        <Typography.Text type="secondary">
-          Blocks: {summary?.blocks.length ?? 0} / Media: {assets.length}
-        </Typography.Text>
-        <Segmented
-          value={themeMode}
-          onChange={(value) => setThemeMode(value as NoteEditorThemeMode)}
-          options={[
-            { label: "Light", value: "light" },
-            { label: "Dark", value: "dark" },
-          ]}
-        />
-        <Button onClick={() => setUseBrandTheme((current) => !current)}>
-          {useBrandTheme ? "Default theme" : "Brand theme"}
-        </Button>
-      </Space>
-
       <NoteEditor
         themeConfig={themeConfig}
         onChange={setSummary}
