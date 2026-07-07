@@ -46,6 +46,7 @@ export const LinkFormModal = ({
       title="Create link"
       okText="Apply"
       cancelText="Cancel"
+      getContainer={false}
       destroyOnHidden={false}
       onCancel={() => {
         form.resetFields();

@@ -42,6 +42,9 @@ export const ColorPopover = ({
       trigger="click"
       placement="bottomLeft"
       overlayClassName="color-popover"
+      getPopupContainer={(triggerNode) =>
+        triggerNode.closest(".note-editor-theme-scope") ?? document.body
+      }
       content={
         <div className="color-popover-grid">
           {palette.map((item) => (

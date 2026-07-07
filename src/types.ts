@@ -1,6 +1,57 @@
 import type { PartialBlock } from "@blocknote/core";
 
 /**
+ * 定义编辑器内置主题模式。
+ */
+export type NoteEditorThemeMode = "light" | "dark";
+
+/**
+ * 描述编辑器主题可覆盖的设计 token。
+ */
+export interface NoteEditorThemeTokens {
+  pageBg?: string;
+  surface?: string;
+  surfaceMuted?: string;
+  toolbarBg?: string;
+  border?: string;
+  divider?: string;
+  text?: string;
+  textMuted?: string;
+  textLabel?: string;
+  accent?: string;
+  accentHover?: string;
+  accentContrast?: string;
+  accentSoft?: string;
+  hover?: string;
+  active?: string;
+  stageHeader?: string;
+  blockHover?: string;
+  chipBorder?: string;
+  chipBorderHover?: string;
+  chipShadow?: string;
+  chipShadowHover?: string;
+  shadowCard?: string;
+  shadowFloat?: string;
+  shadowDropdown?: string;
+  fontUi?: string;
+  fontMono?: string;
+  fontEdit?: string;
+  radiusXs?: string;
+  radiusSm?: string;
+  radiusMd?: string;
+  radiusLg?: string;
+  radiusXl?: string;
+}
+
+/**
+ * 描述编辑器主题配置。mode 选择预设，tokens 对预设做局部覆盖。
+ */
+export interface NoteEditorThemeConfig {
+  mode?: NoteEditorThemeMode;
+  tokens?: NoteEditorThemeTokens;
+}
+
+/**
  * 描述编辑器中本地暂存的媒体资源，用于上传前预览和业务回调。
  */
 export interface LocalMediaAsset {
@@ -62,6 +113,15 @@ export interface NoteEditorProps {
   placeholder?: string;
   editable?: boolean;
   className?: string;
+  /**
+   * 快速切换内置主题模式。默认 light。
+   */
+  theme?: NoteEditorThemeMode;
+  /**
+   * 主题配置，可指定 mode 并覆盖颜色、字体、阴影、圆角等 token。
+   * 当 theme 和 themeConfig.mode 同时存在时，themeConfig.mode 优先。
+   */
+  themeConfig?: NoteEditorThemeConfig;
   /**
    * 控制顶部主工具栏是否展示，默认显示。
    */

@@ -5,7 +5,8 @@
  * =================================================================== */
 
 /* ── 公开主题变量（宿主可在任意祖先节点覆盖） ─────────────────── */
-:root {
+:root,
+.note-editor-theme-scope {
   /* Surface & Background */
   --note-editor-color-page-bg:        #f0f2f5;
   --note-editor-color-surface:        #ffffff;
@@ -81,6 +82,14 @@
   --r-md: 8px;
   --r-lg: 12px;
   --r-xl: 16px;
+}
+
+.note-editor-shell[data-note-editor-theme="dark"] {
+  color-scheme: dark;
+}
+
+.note-editor-shell[data-note-editor-theme="light"] {
+  color-scheme: light;
 }
 
 /* ── 页面基础 ──────────────────────────────────────────────── */
@@ -260,10 +269,36 @@ body {
   font-size: 17px;
   line-height: 1.75;
   color: var(--c-text);
+  background: var(--c-surface);
 }
 
 .note-editor-stage .bn-editor {
   padding: 52px 40px 120px;
+  color: var(--c-text) !important;
+  background: var(--c-surface) !important;
+}
+
+.note-editor-theme-scope.bn-root,
+.note-editor-theme-scope.bn-mantine,
+.note-editor-stage .bn-root,
+.note-editor-stage .bn-mantine {
+  --bn-colors-editor-text: var(--c-text);
+  --bn-colors-editor-background: var(--c-surface);
+  --bn-colors-menu-text: var(--c-text);
+  --bn-colors-menu-background: var(--c-surface);
+  --bn-colors-tooltip-text: var(--c-text);
+  --bn-colors-tooltip-background: var(--c-surface-2);
+  --bn-colors-hovered-text: var(--c-text);
+  --bn-colors-hovered-background: var(--c-hover);
+  --bn-colors-selected-text: var(--c-accent-contrast);
+  --bn-colors-selected-background: var(--c-accent);
+  --bn-colors-disabled-text: var(--c-label);
+  --bn-colors-disabled-background: var(--c-surface-2);
+  --bn-colors-shadow: var(--c-chip-shadow-hover);
+  --bn-colors-border: var(--c-border);
+  --bn-colors-side-menu: var(--c-label);
+  --bn-font-family: var(--font-ui);
+  --bn-border-radius: var(--r-md);
 }
 
 /* 块悬浮高亮 */
@@ -288,6 +323,12 @@ body {
   box-shadow: var(--shadow-float);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+
+.note-editor-portal .floating-toolbar-card {
+  background: var(--c-surface) !important;
+  border-color: var(--c-border) !important;
+  color: var(--c-text) !important;
 }
 
 .floating-toolbar-section {
@@ -327,6 +368,12 @@ body {
   border-radius: var(--r-md) !important;
   box-shadow: var(--shadow-dropdown) !important;
   border: 1px solid var(--c-border) !important;
+  background: var(--c-surface) !important;
+  color: var(--c-text) !important;
+}
+
+.color-popover .ant-popover-arrow::before {
+  background: var(--c-surface) !important;
 }
 
 .color-popover-grid {
@@ -359,7 +406,7 @@ body {
 /* ── Ant Design 覆盖 —— 作用域限定在 .note-editor-shell ────── */
 
 /* 通用按钮 reset */
-.note-editor-shell .ant-btn {
+.note-editor-theme-scope .ant-btn {
   font-family: var(--font-ui) !important;
   font-size: 13px !important;
   height: 30px !important;
@@ -373,18 +420,18 @@ body {
   line-height: 1 !important;
 }
 
-.note-editor-shell .ant-btn:hover:not(:disabled) {
+.note-editor-theme-scope .ant-btn:hover:not(:disabled) {
   background: var(--c-hover) !important;
   border-color: var(--c-border) !important;
   color: var(--c-text) !important;
 }
 
-.note-editor-shell .ant-btn:active {
+.note-editor-theme-scope .ant-btn:active {
   background: var(--c-active) !important;
 }
 
 /* 仅图标按钮 */
-.note-editor-shell .ant-btn.ant-btn-icon-only {
+.note-editor-theme-scope .ant-btn.ant-btn-icon-only {
   width: 30px !important;
   padding: 0 !important;
   display: inline-flex !important;
@@ -393,26 +440,26 @@ body {
 }
 
 /* text 按钮 */
-.note-editor-shell .ant-btn-text {
+.note-editor-theme-scope .ant-btn-text {
   border-color: transparent !important;
 }
-.note-editor-shell .ant-btn-text:hover:not(:disabled) {
+.note-editor-theme-scope .ant-btn-text:hover:not(:disabled) {
   background: var(--c-hover) !important;
   border-color: transparent !important;
 }
 
 /* default 按钮 */
-.note-editor-shell .ant-btn-default {
+.note-editor-theme-scope .ant-btn-default {
   background: var(--c-surface) !important;
 }
 
 /* primary 按钮 */
-.note-editor-shell .ant-btn-primary {
+.note-editor-theme-scope .ant-btn-primary {
   background: var(--c-accent) !important;
   border-color: var(--c-accent) !important;
   color: var(--c-accent-contrast) !important;
 }
-.note-editor-shell .ant-btn-primary:hover:not(:disabled) {
+.note-editor-theme-scope .ant-btn-primary:hover:not(:disabled) {
   background: var(--c-accent-hover) !important;
   border-color: var(--c-accent-hover) !important;
   color: var(--c-accent-contrast) !important;
@@ -431,7 +478,7 @@ body {
 }
 
 /* Segmented */
-.note-editor-shell .ant-segmented {
+.note-editor-theme-scope .ant-segmented {
   font-family: var(--font-ui) !important;
   font-size: 12px !important;
   border-radius: var(--r-sm) !important;
@@ -444,7 +491,7 @@ body {
   align-items: center !important;
 }
 
-.note-editor-shell .ant-segmented-item {
+.note-editor-theme-scope .ant-segmented-item {
   border-radius: calc(var(--r-sm) - 1px) !important;
   color: var(--c-muted) !important;
   font-size: 12px !important;
@@ -456,27 +503,35 @@ body {
   transition: color .12s ease !important;
 }
 
-.note-editor-shell .ant-segmented-item:hover {
+.note-editor-theme-scope .ant-segmented-item:hover {
   color: var(--c-text) !important;
 }
 
-.note-editor-shell .ant-segmented-item-selected {
+.note-editor-theme-scope .ant-segmented-item-selected {
   background: var(--c-surface) !important;
   color: var(--c-text) !important;
   box-shadow: 0 1px 3px rgba(0,0,0,.08) !important;
 }
 
 /* Tag */
-.note-editor-shell .ant-tag {
+.note-editor-theme-scope .ant-tag {
   border-radius: var(--r-xs) !important;
   font-size: 11px !important;
 }
 
 /* Tooltip */
-.ant-tooltip-inner {
+.note-editor-theme-scope .ant-tooltip-inner {
   font-family: var(--font-ui) !important;
   font-size: 12px !important;
   border-radius: var(--r-sm) !important;
+  background: var(--c-surface-2) !important;
+  color: var(--c-text) !important;
+  border: 1px solid var(--c-border) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+}
+
+.note-editor-theme-scope .ant-tooltip-arrow::before {
+  background: var(--c-surface-2) !important;
 }
 
 /* Dropdown / Menu */
@@ -496,4 +551,55 @@ body {
   text-transform: uppercase !important;
   color: var(--c-label) !important;
   padding: 10px 12px 4px !important;
+}
+
+/* Ant Design 弹窗与表单：跟随当前编辑器实例主题 */
+.note-editor-theme-scope .ant-modal-content,
+.note-editor-theme-scope .ant-modal-container,
+.note-editor-theme-scope .ant-modal-header,
+.note-editor-theme-scope .ant-modal-body,
+.note-editor-theme-scope .ant-modal-footer {
+  background: var(--c-surface) !important;
+  color: var(--c-text) !important;
+}
+
+.note-editor-theme-scope .ant-modal-header,
+.note-editor-theme-scope .ant-modal-footer {
+  border-color: var(--c-divider) !important;
+}
+
+.note-editor-theme-scope .ant-modal-mask {
+  background: rgba(0, 0, 0, 0.45) !important;
+}
+
+.note-editor-theme-scope .ant-modal-content {
+  border: 1px solid var(--c-border) !important;
+  border-radius: var(--r-lg) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+}
+
+.note-editor-theme-scope .ant-modal-title,
+.note-editor-theme-scope .ant-modal-close,
+.note-editor-theme-scope .ant-form-item-label > label {
+  color: var(--c-text) !important;
+}
+
+.note-editor-theme-scope .ant-modal-close:hover {
+  background: var(--c-hover) !important;
+}
+
+.note-editor-theme-scope .ant-input {
+  background: var(--c-surface-2) !important;
+  border-color: var(--c-border) !important;
+  color: var(--c-text) !important;
+}
+
+.note-editor-theme-scope .ant-input::placeholder {
+  color: var(--c-label) !important;
+}
+
+.note-editor-theme-scope .ant-input:hover,
+.note-editor-theme-scope .ant-input:focus {
+  border-color: var(--c-accent) !important;
+  box-shadow: 0 0 0 2px var(--c-accent-bg) !important;
 }

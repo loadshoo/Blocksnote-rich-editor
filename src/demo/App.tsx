@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { ConfigProvider, Layout, Space, Typography } from "antd";
+import { Button, ConfigProvider, Segmented, Space, Typography } from "antd";
 import { NoteEditor } from "@/note-editor/NoteEditor";
-import type { LocalMediaAsset, NoteEditorValueChange } from "@/types";
-
-const { Header, Content } = Layout;
+import type {
+  LocalMediaAsset,
+  NoteEditorThemeConfig,
+  NoteEditorThemeMode,
+  NoteEditorValueChange,
+} from "@/types";
 
 /**
  * 演示组件库能力的页面壳组件，负责展示编辑器输出摘要和本地媒体暂存数量。
@@ -13,6 +16,26 @@ const { Header, Content } = Layout;
 export const DemoApp = () => {
   const [summary, setSummary] = useState<NoteEditorValueChange | null>(null);
   const [assets, setAssets] = useState<LocalMediaAsset[]>([]);
+  const [themeMode, setThemeMode] = useState<NoteEditorThemeMode>("light");
+  const [useBrandTheme, setUseBrandTheme] = useState(false);
+
+  const themeConfig: NoteEditorThemeConfig = {
+    mode: themeMode,
+    tokens: useBrandTheme
+      ? {
+          accent: themeMode === "dark" ? "#fbbf24" : "#0f766e",
+          accentHover: themeMode === "dark" ? "#f59e0b" : "#0d9488",
+          accentSoft:
+            themeMode === "dark"
+              ? "rgba(251, 191, 36, 0.14)"
+              : "rgba(15, 118, 110, 0.12)",
+          fontEdit: '"Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif',
+          radiusSm: "8px",
+          radiusMd: "10px",
+          radiusLg: "14px",
+        }
+      : undefined,
+  };
 
   return (
     <ConfigProvider
@@ -24,53 +47,46 @@ export const DemoApp = () => {
         },
       }}
     >
-      {/* <Layout
+      <Space
         style={{
-          minHeight: "100vh",
-          background: "transparent",
+          position: "fixed",
+          top: 16,
+          right: 24,
+          zIndex: 20,
+          padding: 8,
+          borderRadius: 12,
+          background: themeMode === "dark" ? "#171b20" : "#ffffff",
+          boxShadow: "0 8px 24px rgba(0,0,0,.12)",
         }}
-      > */}
-        {/* <Header
-          style={{
-            background: "transparent",
-            height: "auto",
-            lineHeight: 1.4,
-            padding: "28px 32px 0",
-          }}
-        >
-          <Space direction="vertical" size={6}>
-            <Typography.Title
-              level={2}
-              style={{
-                margin: 0,
-                fontFamily: '"Iowan Old Style", "Songti SC", serif',
-              }}
-            >
-              Enterprise Rich Text Editor Component Library
-            </Typography.Title>
-            <Typography.Text type="secondary">
-              Supports block editing, tables, local image and video staging, and leaves clear extension points for server uploads and private npm publishing.
-            </Typography.Text>
-            <Typography.Text type="secondary">
-              Current blocks: {summary?.blocks.length ?? 0}. Staged media: {assets.length}.
-            </Typography.Text>
-          </Space>
-        </Header> */}
+      >
+        <Typography.Text type="secondary">
+          Blocks: {summary?.blocks.length ?? 0} / Media: {assets.length}
+        </Typography.Text>
+        <Segmented
+          value={themeMode}
+          onChange={(value) => setThemeMode(value as NoteEditorThemeMode)}
+          options={[
+            { label: "Light", value: "light" },
+            { label: "Dark", value: "dark" },
+          ]}
+        />
+        <Button onClick={() => setUseBrandTheme((current) => !current)}>
+          {useBrandTheme ? "Default theme" : "Brand theme"}
+        </Button>
+      </Space>
 
-        {/* <Content> */}
-          <NoteEditor
-            onChange={setSummary}
-            onLocalAssetsChange={setAssets}
-            uploadFile={async ({ file }) => ({
-              url: URL.createObjectURL(file),
-              previewUrl: URL.createObjectURL(file),
-              meta: {
-                source: "local-staging",
-              },
-            })}
-          />
-        {/* </Content> */}
-      {/* </Layout> */}
+      <NoteEditor
+        themeConfig={themeConfig}
+        onChange={setSummary}
+        onLocalAssetsChange={setAssets}
+        uploadFile={async ({ file }) => ({
+          url: URL.createObjectURL(file),
+          previewUrl: URL.createObjectURL(file),
+          meta: {
+            source: "local-staging",
+          },
+        })}
+      />
     </ConfigProvider>
   );
 };
